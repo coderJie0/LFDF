@@ -5,15 +5,6 @@ from attentionControl import AttentionControlEdit
 # import dft_DAU_diff_latent_attacks as diff_latent_attack
 import dft_MDU_diff_latent_attacks as diff_latent_attack
 
-# import dft_AdamW_diff_latent_attacks as diff_latent_attack
-# import none_diff_latent_attacks as diff_latent_attack
-
-#import qian_DAU_diff_latent_attacks as diff_latent_attack
-# import qian_MDU_diff_latent_attacks as diff_latent_attack
-
-
-# import dft_high_DAU_diff_latent_attacks as diff_latent_attack
-
 
 
 from PIL import Image
@@ -29,70 +20,37 @@ import csv
 import time
 # from utils import load_ground_truth
 parser = argparse.ArgumentParser()
-
-# parser.add_argument('--save_dir', default="result/完善版/ImageNet/消融实验/DDIM反演步数/vgg-DAU-diffusion_steps=16-start_step=11", type=str,
-# parser.add_argument('--save_dir', default="result/完善版/ImageNet/消融实验/攻击步数/vgg-DAU-diffusion_steps=20-start_step=19", type=str,
-parser.add_argument('--save_dir', default="result/完善版/CUB-2011/对比实验/cubResnet50-MDU-beta=2.5-gamma=0.7", type=str,
+parser.add_argument('--save_dir', default="./test", type=str,
                         help='Where to save the adversarial examples, and other results') # 
 
-# 默认的LFDF设置
-# DAU beta=6.5-gamma=0.83   MDU beta=2.5-gamma=0.83
-# DAU beta=6.5-gamma=0.7   MDU beta=2.5-gamma=0.7
-parser.add_argument('--beta',default=2.5,type=float,help='')   # 2 8 14 20 26
-parser.add_argument('--gamma',default=0.7,type=float,help='') # 0.1 0.5 1.0 1.5 2.0 2.5
+parser.add_argument('--beta',default=2.5,type=float,help='')  
+parser.add_argument('--gamma',default=0.7,type=float,help='')
 parser.add_argument('--base_lr', default=0.01, type=float, help='') # 
 
-# parser.add_argument('--mask_size', default=26, type=int, help='') # 0 -> 28     2 8   14  20  26
-# parser.add_argument('--low_or_high', default="low", type=str, help='') # low high
-
-# parser.add_argument('--images_root', default="dataset/imagenet-compatible/images", type=str,  help='The clean images root directory')
-parser.add_argument('--images_root', default="dataset/CUB_200_2011/images", type=str,  help='The clean images root directory')
-# parser.add_argument('--images_root', default="dataset/Stanford_Car/images", type=str,  help='The clean images root directory')
+parser.add_argument('--images_root', default="dataset/imagenet-compatible/images", type=str,  help='The clean images root directory')
 
 
-# parser.add_argument('--label_path', default="dataset/imagenet-compatible/labels.txt", type=str,
-parser.add_argument('--label_path', default="dataset/CUB_200_2011/labels.txt", type=str,
-# parser.add_argument('--label_path', default="dataset/Stanford_Car/labels.txt", type=str,
+parser.add_argument('--label_path', default="dataset/imagenet-compatible/labels.txt", type=str,
                     help='The clean images labels.txt')
 
 parser.add_argument('--is_test', default=False, type=bool, help='Whether to test the robustness of the generated adversarial examples')
 parser.add_argument('--pretrained_diffusion_path', default="stabilityai/stable-diffusion-2-base", type=str, help='Change the path to `stabilityai/stable-diffusion-2-base` if want to use the pretrained model')
 
-# 两个值要相差5，做消融，因为要保证5个反演步骤
 parser.add_argument('--diffusion_steps', default=20, type=int, help='Total DDIM sampling steps') # 16 18 20 22 24  默认20
 parser.add_argument('--start_step', default=15, type=int, help='Which DDIM step to start the attack') # 11 13 15 17 19  默认15
 parser.add_argument('--iterations', default=30, type=int, help='Iterations of optimizing the adv_image')
 parser.add_argument('--res', default=224, type=int, help='Input image resized resolution')
 
-# parser.add_argument('--model_name', default="resnet", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="vgg", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="mobile", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="inception", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="convnext", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="swin", type=str, help='The surrogate model from which the adversarial examples are crafted')
+parser.add_argument('--model_name', default="resnet", type=str, help='The surrogate model from which the adversarial examples are crafted')
 
-
-parser.add_argument('--model_name', default="cubResnet50", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="cubSEResnet154", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="cubSEResnet101", type=str, help='The surrogate model from which the adversarial examples are crafted')
-
-# parser.add_argument('--model_name', default="carResnet50", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="carSEResnet154", type=str, help='The surrogate model from which the adversarial examples are crafted')
-# parser.add_argument('--model_name', default="carSEResnet101", type=str, help='The surrogate model from which the adversarial examples are crafted')
-
-
-# parser.add_argument('--dataset_name', default="imagenet_compatible", type=str, choices=["imagenet_compatible", "cub_200_2011", "standford_car"], help='The dataset name for generating adversarial examples')
-parser.add_argument('--dataset_name', default="cub_200_2011", type=str, choices=["imagenet_compatible", "cub_200_2011", "standford_car"], help='The dataset name for generating adversarial examples')
-#parser.add_argument('--dataset_name', default="standford_car", type=str, choices=["imagenet_compatible", "cub_200_2011", "standford_car"], help='The dataset name for generating adversarial examples')
+parser.add_argument('--dataset_name', default="imagenet_compatible", type=str, choices=["imagenet_compatible", "cub_200_2011", "standford_car"], help='The dataset name for generating adversarial examples')
 
 parser.add_argument('--is_apply_mask', default=False, type=bool, help='Whether to leverage pseudo mask for better imperceptibility (See Appendix D)')
 parser.add_argument('--is_hard_mask', default=False, type=bool, help='Which type of mask to leverage (See Appendix D)')
 
-# LFMA
 parser.add_argument('--guidance', default=2.5, type=float, help='guidance scale of diffusion models')
 parser.add_argument('--attack_loss_weight', default=1, type=int, help='attack loss weight factor')# 1
-#parser.add_argument('--cross_attn_loss_weight', default=20000, type=int, help='cross attention loss weight factor')
-parser.add_argument('--self_attn_loss_weight', default=500, type=int, help='self attention loss weight factor')
+parser.add_argument('--self_attn_loss_weight', default=1, type=int, help='self attention loss weight factor')
 
 def seed_torch(seed=42):
     """For reproducibility"""
