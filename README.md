@@ -17,8 +17,9 @@ If you want to test the full ImageNet-Compatible dataset, please download the Im
 
 To craft adversarial examples, please run:
 
-```bash```
+```bash
 python main.py
+```
 
 This codebase is built upon and partially adapted from [DiffAttack](https://github.com/WindVChen/DiffAttack). We thank the original authors for making their code publicly available.
 
